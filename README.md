@@ -156,6 +156,7 @@ The combination of year\_key, theatre\_category\_key and classification\_key mus
 | `author_credit` | `TEXT` | Author or dramatiser credit as reported; may contain multiple names. |
 | `text_origin` | `TEXT` | Reported country or origin category of the text; may represent multiple countries. |
 | `premiere_date` | `DATE` | Reported premiere date of this staging. |
+| `text_origin_group` | `TEXT` | Text origin: `Estonian`, `Foreign`, `Mixed`, `Unknown`. |
 
 Different stagings of the same work receive different production identifiers.
 
