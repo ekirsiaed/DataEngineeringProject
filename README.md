@@ -1,5 +1,4 @@
 # Trends in Estonian Theatres
-LTAT.02.007 Data Engineering course project
 
 A data warehouse for analysing repertoire, attendance and ticket revenue in
 Estonian theatres. The project uses Docker Compose, Apache Airflow, PostgreSQL,
@@ -108,7 +107,7 @@ Open Airflow and sign in. Find **`theatre_warehouse`**, unpause it and select
 }
 ```
 
-- **`api`**: retrieve KU091 metadata with GET and observations with POST,
+- **`api` (default)**: retrieve KU091 metadata with GET and observations with POST,
   archive the original responses and load bronze.
 - **`file`**: load the genuine saved KU091 response included in `data/ku091/`.
   This provides a reproducible run without requiring access to the API.
@@ -127,14 +126,10 @@ docker compose exec airflow-scheduler airflow dags test theatre_warehouse
 ```
 
 This executes the complete DAG using the defaults defined in
-`dags/theatre_pipeline.py`. To make file ingestion the default, set:
-
-```python
-'national_mode': Param('file', enum=['file', 'api']),
-```
-
-Then rebuild the services with `docker compose up --build -d`. To select a mode
-for one run without editing code, use the Airflow trigger form above.
+`dags/theatre_pipeline.py`, including **`national_mode="api"`**. KU091 data are
+retrieved automatically from the API; saved KU091 JSON files are not required
+for this mode. To replay the saved responses instead, explicitly select
+**`national_mode="file"`** in the Airflow trigger form above.
 
 ### Task dependencies
 
@@ -338,7 +333,6 @@ DataEngineeringProject/
 |-- .dockerignore
 |-- .env.example
 |-- .gitignore
-|-- requirements.txt
 |-- dags/                   # Airflow DAG
 |-- ingestion/              # Source extraction, database loading and result exports
 |-- sql/                    # Bronze table definitions

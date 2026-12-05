@@ -67,6 +67,33 @@ def source_rows():
     return records
 
 
+
+def resolve_theatre_code(row, theatre_names):
+    """Accept code-based exports and name-based presentation exports.
+
+    Resolve only unique source names so distinct theatres are never silently
+    merged. If both columns are supplied, verify that they describe the same
+    theatre.
+    """
+    code = row.get('theatre_code')
+    name = row.get('theatre_name')
+    if code:
+        if code not in theatre_names:
+            raise ValueError(f'Unknown theatre_code in export: {code!r}')
+        if name and theatre_names[code] != name:
+            raise ValueError(f'Theatre name/code mismatch in export: {row!r}')
+        return code
+    if not name:
+        raise ValueError('Export must contain theatre_code or theatre_name.')
+    matches = [key for key, value in theatre_names.items() if value == name]
+    if len(matches) != 1:
+        raise ValueError(
+            f'Theatre name {name!r} matches {len(matches)} source identities; '
+            'include theatre_code in the export to identify the theatre uniquely.'
+        )
+    return matches[0]
+
+
 def main():
     rows = source_rows()
     checks = {}
@@ -136,7 +163,7 @@ def main():
     q3 = read_csv(3)
     assert len(q3) == len(annual) == 264
     for row in q3:
-        expected = annual[(row['theatre_code'], int(row['reporting_year']))]
+        expected = annual[(resolve_theatre_code(row, theatre_names), int(row['reporting_year']))]
         assert expected == [int(row['annual_attendance']), Decimal(row['annual_ticket_revenue_eur'])]
     checks['q03'] = 'All 264 theatre-year groups reconcile to original worksheet cells.'
 
@@ -171,11 +198,11 @@ def main():
     q6 = read_csv(6)
     assert len(q6) == len(annual) * 5 == 1320
     expected_keys = {(code, year, name) for code, year in annual for name in codes}
-    actual_keys = {(x['theatre_code'], int(x['reporting_year']), x['production_type_name']) for x in q6}
+    actual_keys = {(resolve_theatre_code(x, theatre_names), int(x['reporting_year']), x['production_type_name']) for x in q6}
     assert actual_keys == expected_keys
     zero_denominator_groups = set()
     for row in q6:
-        year, code, name = int(row['reporting_year']), row['theatre_code'], row['production_type_name']
+        year, code, name = int(row['reporting_year']), resolve_theatre_code(row, theatre_names), row['production_type_name']
         numerator = type_totals[(code, year, name)]
         denominator = sum(type_totals[(code, year, n)] for n in codes)
         national_values = {n: national_value(year, c) for n, c in codes.items()}
@@ -193,7 +220,7 @@ def main():
     checks['q06'] = f'All 1320 rows match independent national cube/worksheet calculations; {len(zero_denominator_groups)} theatre-year groups have a zero comparison denominator and correctly null ratios.'
     total_attendance = sum(row['attendance'] for row in rows)
     total_revenue = sum(row['revenue'] for row in rows)
-    example = next(x for x in q6 if theatre_names[x['theatre_code']] == 'Estonia'
+    example = next(x for x in q6 if theatre_names[resolve_theatre_code(x, theatre_names)] == 'Estonia'
                    and x['reporting_year'] == '2025' and x['production_type_name'] == 'Music production')
     report = {
         'passed': True, 'checks': checks,
