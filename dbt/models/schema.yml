@@ -1,0 +1,272 @@
+version: 2
+models:
+- name: dim_year
+  description: Static calendar years.
+  columns:
+  - name: year_key
+    description: Primary key; integer reporting year.
+    tests:
+    - not_null
+    - unique
+  - name: reporting_year
+    description: Reporting calendar year.
+- name: dim_theatre
+  description: Annual Type 2 versions based on observed reporting-year attributes;
+    names are the source names, not an asserted reconstruction of historical renames.
+  columns:
+  - name: theatre_key
+    description: Stable MD5 text surrogate for theatre and observed version start
+      year.
+    tests:
+    - not_null
+    - unique
+  - name: theatre_code
+    description: Canonical exact-name identity; fuzzy matching is not used.
+  - name: theatre_name
+    description: Reported theatre name.
+  - name: ownership_form
+    description: Reported ownership heading.
+  - name: valid_from_year
+    description: Inclusive first observed reporting year of this version.
+  - name: valid_to_year
+    description: Exclusive version end year; null for latest observed version.
+  - name: is_current
+    description: Latest observed version, not a claim that the theatre remains operational.
+- name: dim_production
+  description: Type 1 latest description of a staging identified by theatre, title
+    and premiere date. Corrections to identity fields require reviewed rekeying.
+  columns:
+  - name: production_key
+    description: Stable MD5 text primary key.
+    tests:
+    - not_null
+    - unique
+  - name: production_code
+    description: Staging identity including theatre, title and premiere date.
+  - name: production_title
+    description: Reported staging title.
+  - name: author_credit
+    description: Author or dramatiser credit.
+  - name: text_origin
+    description: Original country or ambiguous origin label.
+  - name: text_origin_group
+    description: Estonian, Foreign or Unknown under reviewed mapping.
+  - name: premiere_date
+    description: Reported premiere date; identity changes require review.
+- name: dim_classification
+  description: Separate national and repertoire classification entries sharing national
+    production-type rollup codes. Historical child and parent totals are retained
+    but are not additive.
+  columns:
+  - name: classification_key
+    description: Stable MD5 text primary key.
+    tests:
+    - not_null
+    - unique
+  - name: classification_code
+    description: 'N: prefix for national codes, R: for repertoire type/genre combinations.'
+  - name: classification_name
+    description: Source classification label.
+  - name: reporting_level
+    description: total, type, genre or historical_type.
+    tests:
+    - accepted_values:
+        values:
+        - total
+        - type
+        - genre
+        - historical_type
+  - name: production_type_code
+    description: National parent production-type code.
+  - name: production_type_name
+    description: National production-type label.
+- name: dim_audience
+  description: Static five source age categories with a three-group business rollup.
+  columns:
+  - name: audience_key
+    description: Stable MD5 primary key.
+    tests:
+    - not_null
+    - unique
+  - name: audience_code
+    description: Exact source category.
+  - name: audience_name
+    description: Source age category label.
+  - name: audience_description
+    description: Source label including age boundaries.
+  - name: audience_group
+    description: Children, Young people or Adults; preschool and teenage groups retained.
+- name: dim_theatre_category
+  description: Static national category definitions. Total overlaps its constituent
+    categories.
+  columns:
+  - name: theatre_category_key
+    description: Stable MD5 primary key.
+    tests:
+    - not_null
+    - unique
+  - name: category_code
+    description: National category code 1, 2 or 3.
+  - name: category_name
+    description: National label.
+  - name: category_description
+    description: Category scope and aggregation caution.
+- name: fact_repertoire
+  description: 'Grain: one theatre, staging and reporting year. All source rows are
+    reconciled after dimension joins.'
+  columns:
+  - name: repertoire_key
+    description: Stable annual record primary key.
+    tests:
+    - not_null
+    - unique
+  - name: year_key
+    description: Reporting year foreign key.
+    tests:
+    - not_null
+    - relationships:
+        to: ref('dim_year')
+        field: year_key
+  - name: theatre_key
+    description: Theatre version valid for the reporting year.
+    tests:
+    - not_null
+    - relationships:
+        to: ref('dim_theatre')
+        field: theatre_key
+  - name: production_key
+    description: Staging foreign key.
+    tests:
+    - not_null
+    - relationships:
+        to: ref('dim_production')
+        field: production_key
+  - name: classification_key
+    description: Repertoire genre foreign key.
+    tests:
+    - not_null
+    - relationships:
+        to: ref('dim_classification')
+        field: classification_key
+  - name: audience_key
+    description: Source age-group foreign key.
+    tests:
+    - not_null
+    - relationships:
+        to: ref('dim_audience')
+        field: audience_key
+  - name: theatre_category_key
+    description: Ownership-based grouping; not inferred from funding amounts.
+    tests:
+    - not_null
+    - relationships:
+        to: ref('dim_theatre_category')
+        field: theatre_category_key
+  - name: performance_count
+    description: Reported annual performance count.
+  - name: attendance
+    description: Reported in-person visits; not unique people or necessarily sold
+      tickets.
+  - name: online_attendance
+    description: Online visits, kept separate.
+  - name: ticket_revenue_eur
+    description: Source revenue as exact NUMERIC(16,2) euros; zero remains reported
+      zero.
+- name: fact_national
+  description: 'Grain: one year, national theatre category and national classification
+    entry, including explicitly missing legacy observations.'
+  columns:
+  - name: national_key
+    description: Stable primary key for annual category/classification record.
+    tests:
+    - not_null
+    - unique
+  - name: year_key
+    description: Reporting year foreign key.
+    tests:
+    - not_null
+    - relationships:
+        to: ref('dim_year')
+        field: year_key
+  - name: theatre_category_key
+    description: National category foreign key.
+    tests:
+    - not_null
+    - relationships:
+        to: ref('dim_theatre_category')
+        field: theatre_category_key
+  - name: classification_key
+    description: National entry foreign key; do not sum levels.
+    tests:
+    - not_null
+    - relationships:
+        to: ref('dim_classification')
+        field: classification_key
+  - name: performance_count
+    description: National performance count, nullable.
+  - name: attendance
+    description: Source thousands multiplied by 1000, NUMERIC(18,3); retains source
+      rounding limitations.
+  - name: attendance_thousands
+    description: Original rounded attendance measure, nullable.
+  - name: production_count
+    description: National number of productions.
+  - name: new_production_count
+    description: National new productions.
+  - name: guest_performance_count
+    description: National guest performances.
+  - name: attendance_per_1000_inhabitants
+    description: Source population-normalised rate; not additive.
+  - name: average_ticket_price_eur
+    description: Published mean ticket price; not additive and not multiplied into
+      invented revenue.
+- name: stg_repertoire
+  description: Typed, validated source rows with classification, origin and ownership
+    reference mappings.
+  columns:
+  - name: record_key
+    description: Annual source key.
+    tests:
+    - not_null
+  - name: reporting_year
+    description: Source year.
+  - name: category_code
+    description: Ownership-based national group.
+    tests:
+    - not_null
+  - name: text_origin_group
+    description: Reviewed country grouping.
+    tests:
+    - not_null
+  - name: audience_group
+    description: Business age-group rollup.
+    tests:
+    - not_null
+- name: stg_national_observation
+  description: Expand dense or sparse JSON-stat2 value/status arrays using ordered
+    dimension indexes; preserve nulls and source statuses.
+  columns:
+  - name: reporting_year
+    description: Selected source year.
+  - name: category_code
+    description: Original category code.
+  - name: classification_code
+    description: N-prefixed original genre/type code.
+  - name: indicator_code
+    description: Original indicator code.
+  - name: value
+    description: Source numeric observation; unit depends on indicator.
+  - name: source_status
+    description: Original status marker when supplied.
+  - name: source_sha256
+    description: Payload-plus-metadata version identifier.
+- name: int_national
+  description: Pivot seven national indicators without summing across classification
+    levels.
+  columns:
+  - name: reporting_year
+    description: Reporting year.
+  - name: category_code
+    description: Source category.
+  - name: classification_code
+    description: National classification.

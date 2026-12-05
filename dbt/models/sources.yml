@@ -1,0 +1,11 @@
+version: 2
+sources:
+  - name: bronze
+    schema: bronze
+    tables:
+      - name: repertoire
+        description: Validated annual XLSX rows including unmodified source values in JSONB.
+      - name: national_response
+        description: Versioned JSON-stat2 response and PxWeb metadata in JSONB.
+      - name: national_partition
+        description: Active JSON response version for each requested reporting year.

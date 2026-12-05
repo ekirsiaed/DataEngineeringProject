@@ -1,0 +1,98 @@
+x-airflow: &airflow
+  build: .
+  environment: &environment
+    AIRFLOW__CORE__EXECUTOR: LocalExecutor
+    AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:${AIRFLOW_DB_PASSWORD:-airflow_local_only}@airflow-db/airflow
+    AIRFLOW__WEBSERVER__SECRET_KEY: ${AIRFLOW_WEB_SECRET:-local-course-project-only}
+    AIRFLOW__CORE__DAGS_FOLDER: /opt/project/dags
+    PYTHONPATH: /opt/project
+    PROJECT_ROOT: /opt/project
+    WAREHOUSE_HOST: warehouse
+    WAREHOUSE_PORT: "5432"
+    WAREHOUSE_DB: ${WAREHOUSE_DB:-theatre}
+    WAREHOUSE_USER: ${WAREHOUSE_USER:-theatre}
+    WAREHOUSE_PASSWORD: ${WAREHOUSE_PASSWORD:-theatre_local_only}
+    AIRFLOW_ADMIN_USER: ${AIRFLOW_ADMIN_USER:-airflow}
+    AIRFLOW_ADMIN_PASSWORD: ${AIRFLOW_ADMIN_PASSWORD:-airflow_local_only}
+    DBT_SEND_ANONYMOUS_USAGE_STATS: "false"
+  volumes:
+    - pipeline-output:/opt/project/output
+    - airflow-logs:/opt/airflow/logs
+    - dbt-target:/opt/project/dbt/target
+    - dbt-logs:/opt/project/dbt/logs
+  depends_on:
+    warehouse:
+      condition: service_healthy
+    airflow-db:
+      condition: service_healthy
+
+services:
+  warehouse:
+    image: postgres:16.4
+    environment:
+      POSTGRES_DB: ${WAREHOUSE_DB:-theatre}
+      POSTGRES_USER: ${WAREHOUSE_USER:-theatre}
+      POSTGRES_PASSWORD: ${WAREHOUSE_PASSWORD:-theatre_local_only}
+    ports:
+      - "127.0.0.1:${WAREHOUSE_PUBLISHED_PORT:-5433}:5432"
+    volumes:
+      - warehouse-data:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  airflow-db:
+    image: postgres:16.4
+    environment:
+      POSTGRES_DB: airflow
+      POSTGRES_USER: airflow
+      POSTGRES_PASSWORD: ${AIRFLOW_DB_PASSWORD:-airflow_local_only}
+    volumes:
+      - airflow-data:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -U airflow -d airflow]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  airflow-init:
+    <<: *airflow
+    command: [python, /opt/project/scripts/init_airflow.py]
+  airflow-webserver:
+    <<: *airflow
+    command: webserver
+    ports:
+      - "127.0.0.1:${AIRFLOW_UI_PORT:-8080}:8080"
+    depends_on:
+      airflow-init:
+        condition: service_completed_successfully
+  airflow-scheduler:
+    <<: *airflow
+    command: scheduler
+    depends_on:
+      airflow-init:
+        condition: service_completed_successfully
+  pgadmin:
+    image: dpage/pgadmin4:9.19
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL:-admin@example.com}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD:-pgadmin_local_only}
+      PGADMIN_DISABLE_POSTFIX: "1"
+    ports:
+      - "127.0.0.1:${PGADMIN_UI_PORT:-5050}:80"
+    volumes:
+      - pgadmin-data:/var/lib/pgadmin
+      - ./pgadmin/servers.json:/pgadmin4/servers.json:ro
+    depends_on:
+      warehouse:
+        condition: service_healthy
+
+volumes:
+  warehouse-data:
+  airflow-data:
+  pipeline-output:
+  airflow-logs:
+  dbt-target:
+  dbt-logs:
+  pgadmin-data:

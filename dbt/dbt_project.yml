@@ -1,0 +1,24 @@
+name: theatre
+version: '1.0.0'
+config-version: 2
+profile: theatre
+model-paths: [models]
+seed-paths: [seeds]
+test-paths: [tests]
+macro-paths: [macros]
+clean-targets: [target, dbt_packages]
+models:
+  theatre:
+    silver:
+      +schema: silver
+      +materialized: view
+    gold:
+      +schema: gold
+      +materialized: table
+seeds:
+  theatre:
+    +schema: silver
+    +quote_columns: false
+    +column_types:
+      category_code: text
+      production_type_code: text

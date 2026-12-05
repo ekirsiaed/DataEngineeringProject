@@ -1,0 +1,52 @@
+classification_code,classification_name,reporting_level,production_type_code,production_type_name
+N:1,Total,total,,
+N:2,Drama production,type,2,Drama production
+N:3,drama,genre,2,Drama production
+N:4,comedy,genre,2,Drama production
+N:5,tragicomedy,genre,2,Drama production
+N:6,other drama production,genre,2,Drama production
+N:7,Music production,type,7,Music production
+N:8,opera,genre,7,Music production
+N:9,operetta,genre,7,Music production
+N:10,musical,genre,7,Music production
+N:11,other music production,genre,7,Music production
+N:12,Dance production,type,12,Dance production
+N:13,classical dance,genre,12,Dance production
+N:14,modern dance,genre,12,Dance production
+N:15,other dance production,genre,12,Dance production
+N:16,Children production,historical_type,16,Children production
+N:17,drama production for children,genre,16,Children production
+N:18,musical production for children,genre,16,Children production
+N:19,dance production for children,genre,16,Children production
+N:20,puppet theatre for children,genre,16,Children production
+N:21,other children production,genre,16,Children production
+N:22,Puppet and object theatre productions,type,22,Puppet and object theatre productions
+N:23,puppet theatre,genre,22,Puppet and object theatre productions
+N:24,object theatre,genre,22,Puppet and object theatre productions
+N:25,puppet and object theatre,genre,22,Puppet and object theatre productions
+N:26,Crosstype productions,type,26,Crosstype productions
+N:27,spoken-music-movement production,genre,26,Crosstype productions
+N:28,music-movement production,genre,26,Crosstype productions
+N:29,other (crosstype productions),genre,26,Crosstype productions
+N:30,Other production,type,30,Other production
+N:31,Muu lavastus - tsirkus,type,31,Muu lavastus - tsirkus
+R:mitmeliigilavastus|[unknown],[unknown],genre,26,Crosstype productions
+R:mitmeliigilavastus|muu,muu,genre,26,Crosstype productions
+R:mitmeliigilavastus|muusika- ja tantsulavastus,muusika- ja tantsulavastus,genre,26,Crosstype productions
+"R:mitmeliigilavastus|sõna, muusika, liikumine","sõna, muusika, liikumine",genre,26,Crosstype productions
+R:muusikalavastus|kontsertlavastus,kontsertlavastus,genre,7,Music production
+R:muusikalavastus|muusikal,muusikal,genre,7,Music production
+R:muusikalavastus|nüüdismuusikalavastus,nüüdismuusikalavastus,genre,7,Music production
+R:muusikalavastus|ooper,ooper,genre,7,Music production
+R:muusikalavastus|operett,operett,genre,7,Music production
+R:nuku- ja objektiteater|nuku- ja objektiteatri lavastus,nuku- ja objektiteatri lavastus,genre,22,Puppet and object theatre productions
+R:nuku- ja objektiteater|nukulavastus,nukulavastus,genre,22,Puppet and object theatre productions
+R:nuku- ja objektiteater|objektiteatri lavastus,objektiteatri lavastus,genre,22,Puppet and object theatre productions
+R:sõnalavastus|draama,draama,genre,2,Drama production
+R:sõnalavastus|komöödia,komöödia,genre,2,Drama production
+R:sõnalavastus|luulelavastus,luulelavastus,genre,2,Drama production
+R:sõnalavastus|tragikomöödia,tragikomöödia,genre,2,Drama production
+R:tantsulavastus|klassikaline tants,klassikaline tants,genre,12,Dance production
+R:tantsulavastus|nüüdistants,nüüdistants,genre,12,Dance production
+R:tantsulavastus|tänavatants,tänavatants,genre,12,Dance production
+R:tsirkus|uus tsirkus,uus tsirkus,genre,31,Muu lavastus - tsirkus
