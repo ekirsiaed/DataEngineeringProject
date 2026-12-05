@@ -1,0 +1,10 @@
+{
+  "fact_repertoire": {
+    "rows": 3451,
+    "content_hash": "17ff9b32e8ce5301d030428c02e0799e"
+  },
+  "fact_national": {
+    "rows": 465,
+    "content_hash": "f035cd74c520645058af83c21b307912"
+  }
+}
