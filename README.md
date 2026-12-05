@@ -133,17 +133,10 @@ for this mode. To replay the saved responses instead, explicitly select
 
 ### Task dependencies
 
-```mermaid
-flowchart TD
-    I["initialise_bronze"] --> R["load_repertoire"]
-    I --> N["load_ku091"]
-    R --> Q["check_bronze"]
-    N --> Q
-    Q --> D["dbt_build_and_test"]
-```
+The Airflow DAG loads both sources, checks bronze data quality and runs
+dbt transformations and tests.
 
-The final task executes `dbt build`, including the mapping seeds, silver/gold
-models and dbt tests. A successful DAG has five successful tasks.
+![Airflow DAG showing a successful pipeline run](docs/images/airflow_dag.png)
 
 ## 4. Browse the warehouse in pgAdmin
 
@@ -276,6 +269,8 @@ docker compose run --rm --no-deps -p "127.0.0.1:8081:8081" airflow-scheduler pyt
 Open http://localhost:8081 to inspect model descriptions and the lineage graph.
 Keep this command running while viewing the documentation; **Ctrl+C** stops the
 temporary documentation server.
+
+![dbt model dependencies](docs/images/dbt_lineage_.png)
 
 ## Architecture and data model
 
