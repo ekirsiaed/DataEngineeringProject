@@ -127,10 +127,10 @@ docker compose exec airflow-scheduler airflow dags test theatre_warehouse
 ```
 
 This executes the complete DAG using the defaults defined in
-`dags/theatre_pipeline.py`. To make live API ingestion the default, set:
+`dags/theatre_pipeline.py`. To make file ingestion the default, set:
 
 ```python
-'national_mode': Param('api', enum=['file', 'api']),
+'national_mode': Param('file', enum=['file', 'api']),
 ```
 
 Then rebuild the services with `docker compose up --build -d`. To select a mode
