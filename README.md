@@ -138,6 +138,8 @@ dbt transformations and tests.
 
 ![Airflow DAG showing a successful pipeline run](docs/images/airflow_dag.png)
 
+Figure 1: Airflow DAG showing a successful pipeline run
+
 ## 4. Browse the warehouse in pgAdmin
 
 Open http://localhost:5050 and sign in using the pgAdmin credentials above.
@@ -270,7 +272,9 @@ Open http://localhost:8081 to inspect model descriptions and the lineage graph.
 Keep this command running while viewing the documentation; **Ctrl+C** stops the
 temporary documentation server.
 
-![dbt model dependencies](docs/images/dbt_lineage_.png)
+![dbt model dependencies](docs/images/dbt_lineage_.png "dbt model dependencies")
+
+Figure 2: dbt model dependencies
 
 ## Architecture and data model
 
