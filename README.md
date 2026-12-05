@@ -1,5 +1,4 @@
 # Trends in Estonian Theatres
-LTAT.02.007 Data Engineering course project
 
 A data warehouse for analysing repertoire, attendance and ticket revenue in
 Estonian theatres. The project uses Docker Compose, Apache Airflow, PostgreSQL,
