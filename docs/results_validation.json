@@ -1,0 +1,33 @@
+{
+  "passed": true,
+  "checks": {
+    "idempotence": "Two supplied runs and exported signatures agree on counts and full fact hashes.",
+    "q01": "All 20 genre rows and exact sums match source cells.",
+    "q02": "All 20 rows reconcile, including staging identity, ratios and top-20 threshold.",
+    "q03": "All 264 theatre-year groups reconcile to original worksheet cells.",
+    "q04": "All three audience groups and ratios reconcile; five source age groups retained.",
+    "q05": "Both groups reconcile using the latest Type 1 production origin; 3 earlier records have updated origin labels. Ambiguous current origins are excluded.",
+    "q06": "All 1320 rows match independent national cube/worksheet calculations; 0 theatre-year groups have a zero comparison denominator and correctly null ratios."
+  },
+  "source_totals": {
+    "attendance": 5743293,
+    "ticket_revenue_eur": "92147388.74",
+    "performances": 33953
+  },
+  "unknown_origin": {
+    "attendance": 61458,
+    "performances": 366
+  },
+  "q02_leading_theatre": "Lavastusprojektid",
+  "q06_example": {
+    "reporting_year": "2025",
+    "theatre_code": "5c6298b2e7597403c74346118933734c",
+    "production_type_name": "Music production",
+    "theatre_share_pct": "50.30",
+    "national_share_pct": "11.91",
+    "difference_percentage_points": "38.39",
+    "national_coverage_complete": "True",
+    "theatre_name": "Estonia"
+  },
+  "limits": "This validates supplied exports independently; it does not rerun PostgreSQL or Airflow."
+}
