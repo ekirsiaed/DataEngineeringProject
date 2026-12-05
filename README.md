@@ -272,7 +272,7 @@ Open http://localhost:8081 to inspect model descriptions and the lineage graph.
 Keep this command running while viewing the documentation; **Ctrl+C** stops the
 temporary documentation server.
 
-![dbt model dependencies](docs/images/dbt_lineage_.png "dbt model dependencies")
+![dbt model dependencies](docs/images/dbt_lineage_.png)
 
 Figure 2: dbt model dependencies
 
